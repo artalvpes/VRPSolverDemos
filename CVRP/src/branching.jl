@@ -57,10 +57,11 @@ function add_cluster_branching!(model::VrpModel, data::DataCVRP, param::Float64,
         return nothing
     end
 
-    # add the branching expressions to the model
+    # add the branching expressions to the model: ω[k] is half the number of edges leaving cluster k (an integer,
+    # as the routes cross the boundary of a cluster an even number of times)
     @expression(
         model.formulation, ω[k in 1:m],
-        sum(x[e] for e in E if (e[1] != 0 && cluster_id[e[1]] == k) != (cluster_id[e[2]] == k))
+        sum(0.5 * x[e] for e in E if (e[1] != 0 && cluster_id[e[1]] == k) != (cluster_id[e[2]] == k))
     )
     set_branching_priority!(model, ω, "omega", 2)
     @expression(
